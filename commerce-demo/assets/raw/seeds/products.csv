@@ -1,0 +1,25 @@
+product_id,sku,product_name,category,brand,unit_price,unit_cost,launched_at,is_active
+1,ELE-0001,Headphones,Electronics,Volt,173.83,77.37,2025-01-09,true
+2,ELE-0002,Smart Speaker,Electronics,Volt,27.61,11.9,2025-06-29,true
+3,ELE-0003,USB-C Hub,Electronics,Pixel,23.84,11.1,2024-08-12,true
+4,ELE-0004,Webcam,Electronics,Pixel,56.78,27.61,2024-04-13,true
+5,ELE-0005,Keyboard,Electronics,Nimbus,13.51,6.53,2025-11-26,true
+6,ELE-0006,Monitor Arm,Electronics,Pixel,77.98,50.59,2024-09-29,true
+7,HOM-0007,Desk Lamp,Home,Nest,178.7,93.08,2025-02-26,true
+8,HOM-0008,Throw Blanket,Home,Oak,15.7,9.17,2024-10-14,true
+9,HOM-0009,Coffee Grinder,Home,Nest,203.16,140.84,2024-06-04,false
+10,HOM-0010,Plant Pot,Home,Nest,100.02,37.95,2024-09-20,true
+11,HOM-0011,Wall Clock,Home,Nest,115.65,51.01,2025-01-01,true
+12,APP-0012,Hoodie,Apparel,Thread,84.5,37.8,2024-09-27,true
+13,APP-0013,Rain Jacket,Apparel,Loom,27.92,17.09,2025-10-10,true
+14,APP-0014,Wool Socks,Apparel,Loom,89.84,56.01,2024-02-04,false
+15,APP-0015,Cap,Apparel,Loom,16.17,6.79,2025-11-12,true
+16,BEA-0016,Face Serum,Beauty,Glow,64.1,37.45,2024-05-04,true
+17,BEA-0017,Lip Balm,Beauty,Glow,116.42,72.0,2025-06-14,true
+18,BEA-0018,Hand Cream,Beauty,Glow,231.62,144.12,2025-06-18,true
+19,SPO-0019,Yoga Mat,Sports,Stride,33.97,22.93,2024-04-22,true
+20,SPO-0020,Water Bottle,Sports,Peak,230.34,156.52,2025-05-13,false
+21,SPO-0021,Running Belt,Sports,Stride,168.53,65.0,2025-01-28,true
+22,SPO-0022,Resistance Bands,Sports,Stride,147.7,92.86,2024-05-02,true
+23,SPO-0023,Foam Roller,Sports,Peak,89.2,51.87,2025-09-23,true
+24,SPO-0024,Jump Rope,Sports,Peak,87.82,56.01,2025-08-16,true

@@ -1,0 +1,76 @@
+# Uses a custom SQL join to the daily KPIs model (no keys, many_to_many).
+schema: v1
+name: commerce_marketing
+label: Commerce Marketing
+description: Daily ad spend and attributed new customers per channel.
+source:
+  table: commerce_mart.fct_marketing_daily
+
+joins:
+  - name: daily
+    model: commerce_daily
+    relationship: many_to_many
+    sql: "{commerce_marketing}.spend_date = {daily}.day"
+
+dimensions:
+  - name: spend_date
+    label: Date
+    type: time
+    granularities:
+      day: spend_date
+      week: date_trunc(spend_date, ISOWEEK)
+      month: date_trunc(spend_date, MONTH)
+  - name: channel
+    label: Channel
+    type: string
+  - name: is_paid
+    label: Paid Channel
+    type: boolean
+    expression: channel IN ('paid_search', 'social', 'affiliate')
+
+metrics:
+  - name: spend
+    label: Spend
+    expression: sum(spend)
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: clicks
+    label: Ad Clicks
+    expression: sum(clicks)
+  - name: impressions
+    label: Impressions
+    expression: sum(impressions)
+  - name: new_customers
+    label: New Customers
+    expression: sum(new_customers)
+  - name: attributed_revenue
+    label: Attributed Revenue
+    expression: sum(attributed_revenue)
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: ctr
+    label: CTR
+    expression: "SAFE_DIVIDE({clicks}, {impressions})"
+    format: { type: percentage, decimals: 2 }
+  - name: cpc
+    label: Cost per Click
+    expression: "SAFE_DIVIDE({spend}, {clicks})"
+    format: { type: currency, currency: USD, decimals: 2 }
+  - name: cac
+    label: CAC
+    description: Spend per new customer.
+    expression: "SAFE_DIVIDE({spend}, {new_customers})"
+    format: { type: currency, currency: USD, decimals: 2 }
+  - name: roas
+    label: ROAS
+    expression: "SAFE_DIVIDE({attributed_revenue}, {spend})"
+    format: { type: decimal, decimals: 2 }
+  - name: cumulative_spend
+    label: Cumulative Spend
+    expression: "{spend}"
+    window:
+      type: running_total
+      order_by: spend_date
+      partition_by: [channel]
+
+segments:
+  - name: paid
+    filter: "channel IN ('paid_search', 'social', 'affiliate')"

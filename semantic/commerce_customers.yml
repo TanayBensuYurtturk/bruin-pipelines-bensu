@@ -1,0 +1,76 @@
+schema: v1
+name: commerce_customers
+label: Commerce Customers
+description: Customer dimension with lifetime stats; join target for orders and order lines.
+source:
+  table: commerce_mart.dim_customers
+primary_key: customer_id
+
+dimensions:
+  - name: customer_id
+    type: number
+    hidden: true
+  - name: full_name
+    label: Customer
+    type: string
+  - name: country
+    label: Country
+    type: string
+  - name: region
+    label: Region
+    type: string
+    checks:
+      - name: accepted_values
+        value: [North America, Europe, APAC]
+  - name: acquisition_channel
+    label: Acquisition Channel
+    type: string
+  - name: is_business
+    label: Business Customer
+    type: boolean
+  - name: signup_date
+    label: Signup Date
+    type: time
+    granularities:
+      month: date_trunc(signup_date, MONTH)
+      year: date_trunc(signup_date, YEAR)
+  - name: cohort_month
+    label: First Order Month
+    type: string
+    expression: FORMAT_DATE('%Y-%m', first_order_date)
+  - name: value_tier
+    label: Value Tier
+    type: string
+    expression: >-
+      CASE WHEN lifetime_revenue >= 1000 THEN 'gold'
+           WHEN lifetime_revenue >= 300 THEN 'silver'
+           ELSE 'bronze' END
+
+metrics:
+  - name: customer_count
+    label: Customers
+    expression: count(distinct customer_id)
+    format: { type: number }
+  - name: buyers
+    label: Customers with Orders
+    expression: count(distinct customer_id)
+    filter: "lifetime_orders > 0"
+  - name: lifetime_value
+    label: Lifetime Revenue
+    expression: sum(lifetime_revenue)
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: avg_ltv
+    label: Avg Lifetime Value
+    expression: "SAFE_DIVIDE({lifetime_value}, {buyers})"
+    format: { type: currency, currency: USD, decimals: 2 }
+  - name: activation_rate
+    label: Activation Rate
+    expression: "SAFE_DIVIDE({buyers}, {customer_count})"
+    format: { type: percentage, decimals: 1 }
+
+segments:
+  - name: business
+    filter: "is_business"
+  - name: europe
+    label: Europe
+    filter: "region = 'Europe'"

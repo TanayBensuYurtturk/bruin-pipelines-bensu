@@ -1,0 +1,281 @@
+name: Commerce Overview
+description: Commerce demo dashboard on the semantic layer; covers every semantic widget style.
+connection: gcp-default
+model: orders
+
+models:
+  orders: commerce_orders
+  lines: commerce_order_items
+  customers: commerce_customers
+  marketing: commerce_marketing
+  daily: commerce_daily
+
+filters:
+  - name: date_range
+    type: date-range
+    default: last_90_days
+  - name: channel
+    type: select
+    multiple: true
+    default: [web, mobile_app, marketplace]
+    options:
+      values: [web, mobile_app, marketplace]
+  - name: region
+    type: select
+    default: Europe
+    options:
+      values: [North America, Europe, APAC]
+  - name: min_order
+    type: number
+    default: 0
+
+queries:
+  revenue_by_region:
+    model: orders
+    dimensions:
+      - name: customer.region
+    metrics: [net_revenue_total, order_count]
+    segments: [active]
+    sort:
+      - name: net_revenue_total
+        direction: desc
+  monthly_trend:
+    model: orders
+    dimensions:
+      - name: order_date
+        granularity: month
+    metrics: [net_revenue_total, prev_period_revenue, revenue_growth, running_revenue]
+    sort:
+      - name: order_date
+        direction: asc
+  category_mix:
+    model: lines
+    dimensions:
+      - name: commerce_products.category
+    metrics: [units, line_revenue, line_margin_rate, category_share]
+    sort:
+      - name: line_revenue
+        direction: desc
+    limit: 10
+
+rows:
+  - widgets:
+      - name: Net Revenue
+        type: metric
+        metric: net_revenue_total
+        filters:
+          - dimension: order_date
+            operator: between
+            value:
+              start: "{{ filters.date_range.start }}"
+              end: "{{ filters.date_range.end }}"
+          - dimension: channel
+            operator: in
+            value: "{{ filters.channel }}"
+        col: 3
+      - name: Orders
+        type: metric
+        metric: order_count
+        col: 3
+      - name: Avg Order Value
+        type: metric
+        metric: avg_order_value
+        filters:
+          - dimension: net_revenue
+            operator: gte
+            value: "{{ filters.min_order }}"
+        col: 3
+      - name: Margin %
+        type: metric
+        metric: margin_rate
+        segments: [active]
+        col: 3
+
+  - tab: Sales
+    widgets:
+      - name: Revenue Trend
+        type: chart
+        chart: line
+        query: monthly_trend
+        x: { field: order_date, type: date }
+        y: { field: [net_revenue_total, prev_period_revenue], type: number }
+        col: 8
+      - name: Revenue by Region
+        type: chart
+        chart: pie
+        query: revenue_by_region
+        label: customer_region
+        value: { field: net_revenue_total }
+        col: 4
+  - tab: Sales
+    widgets:
+      - name: Revenue by Channel
+        type: chart
+        chart: bar
+        dimension: channel
+        metrics: [net_revenue_total, lost_revenue]
+        segments: [last_90_days]
+        col: 6
+      - name: Orders by Weekday
+        type: chart
+        chart: bar
+        dimension: weekday
+        metrics: [order_count]
+        filters:
+          - dimension: is_cancelled
+            operator: equals
+            value: false
+        col: 6
+  - tab: Sales
+    widgets:
+      - name: Order Breakdown
+        type: table
+        dimensions:
+          - name: status
+          - name: basket_size
+          - name: customer.value_tier
+        metrics: [order_count, net_revenue_total, cancellation_rate, coupon_rate, discount_per_order]
+        sort:
+          - name: order_count
+            direction: desc
+        limit: 50
+        grandTotal: true
+        col: 12
+
+  - tab: Products
+    widgets:
+      - name: Category Mix
+        type: chart
+        chart: treemap
+        query: category_mix
+        label: commerce_products_category
+        value: { field: line_revenue }
+        col: 6
+      - name: Category Performance
+        type: table
+        query: category_mix
+        columns:
+          - name: commerce_products_category
+            label: Category
+          - name: units
+            label: Units
+          - name: line_revenue
+            label: Revenue
+            number: currency
+          - name: line_margin_rate
+            label: Margin %
+          - name: category_share
+            label: Share of Units
+        col: 6
+  - tab: Products
+    widgets:
+      - name: Premium Lines by Brand
+        type: chart
+        chart: bar
+        model: lines
+        dimension: brand
+        metrics: [line_revenue, line_margin]
+        segments: [premium]
+        horizontal: true
+        col: 12
+
+  - tab: Customers
+    widgets:
+      - name: Customers in Region
+        type: metric
+        model: customers
+        metric: customer_count
+        filters:
+          - dimension: region
+            operator: equals
+            value: "{{ filters.region }}"
+        col: 4
+      - name: Activation Rate
+        type: metric
+        model: customers
+        metric: activation_rate
+        col: 4
+      - name: Avg Lifetime Value
+        type: metric
+        model: customers
+        metric: avg_ltv
+        segments: [business]
+        col: 4
+  - tab: Customers
+    widgets:
+      - name: Signups by Month
+        type: chart
+        chart: area
+        model: customers
+        dimension: signup_date
+        granularity: month
+        metrics: [customer_count]
+        col: 6
+      - name: Value Tiers
+        type: chart
+        chart: funnel
+        model: customers
+        dimension: value_tier
+        metrics: [customer_count]
+        col: 6
+
+  - tab: Marketing
+    widgets:
+      - name: Spend vs New Customers
+        type: chart
+        chart: combo
+        model: marketing
+        dimension: spend_date
+        granularity: week
+        metrics: [spend, new_customers]
+        col: 8
+      - name: ROAS
+        type: metric
+        model: marketing
+        metric: roas
+        segments: [paid]
+        col: 4
+  - tab: Marketing
+    widgets:
+      - name: Channel Efficiency
+        type: tabs
+        col: 12
+        tabs:
+          - name: By Channel
+            type: table
+            model: marketing
+            dimensions:
+              - name: channel
+            metrics: [spend, clicks, ctr, cpc, cac, roas]
+            sort:
+              - name: spend
+                direction: desc
+          - name: Cumulative Spend
+            type: chart
+            chart: line
+            model: marketing
+            dimension: spend_date
+            metrics: [cumulative_spend]
+
+  - tab: Daily
+    widgets:
+      - name: Revenue and Spend
+        type: chart
+        chart: line
+        model: daily
+        dimension: day
+        metrics: [daily_revenue, daily_spend]
+        col: 8
+      - name: Week over Week
+        type: metric
+        model: daily
+        metric: wow_change
+        col: 4
+  - tab: Daily
+    widgets:
+      - name: About
+        type: text
+        col: 12
+        content: |
+          **Commerce demo.** Seeds and a Python FX table feed staging views and marts.
+          Every number above comes from the `semantic/commerce_*.yml` models.

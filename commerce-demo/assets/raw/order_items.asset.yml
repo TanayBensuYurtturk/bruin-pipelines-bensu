@@ -1,0 +1,29 @@
+name: commerce_raw.order_items
+type: bq.seed
+description: One row per product line on an order.
+tags: [raw]
+parameters:
+  path: seeds/order_items.csv
+
+columns:
+  - name: order_item_id
+    type: INTEGER
+    primary_key: true
+    checks:
+      - name: unique
+  - name: order_id
+    type: INTEGER
+  - name: product_id
+    type: INTEGER
+  - name: quantity
+    type: INTEGER
+    checks:
+      - name: positive
+      - name: max
+        value: 10
+  - name: unit_price
+    type: FLOAT
+  - name: discount_amount
+    type: FLOAT
+    checks:
+      - name: non_negative

@@ -1,0 +1,81 @@
+customer_id,first_name,last_name,email,country,region,signup_date,acquisition_channel,is_business,updated_at
+1,Ada,Ozturk,ada.ozturk1@example.com,CA,North America,2025-08-14,organic,true,2025-10-05 08:00:00
+2,Tuna,Muller,tuna.muller2@example.com,CA,North America,2025-12-16,organic,false,2026-08-31 08:00:00
+3,Selin,Sahin,selin.sahin3@example.com,US,North America,2024-12-31,social,false,2025-04-22 08:00:00
+4,Tuna,Celik,tuna.celik4@example.com,AU,APAC,2024-11-13,email,false,2025-02-02 08:00:00
+5,Kaan,Celik,kaan.celik5@example.com,JP,APAC,2025-10-14,organic,false,2025-12-05 08:00:00
+6,Mert,Kaya,mert.kaya6@example.com,CA,North America,2025-07-02,email,false,2025-07-24 08:00:00
+7,Selin,Kaya,selin.kaya7@example.com,AU,APAC,2024-08-21,referral,true,2025-01-18 08:00:00
+8,Tuna,Sahin,tuna.sahin8@example.com,TR,Europe,2025-01-06,organic,false,2025-06-03 08:00:00
+9,Max,Sahin,max.sahin9@example.com,CA,North America,2024-10-15,organic,false,2025-04-19 08:00:00
+10,Lale,Smith,lale.smith10@example.com,DE,Europe,2025-09-16,social,false,2025-10-22 08:00:00
+11,Selin,Ozturk,selin.ozturk11@example.com,DE,Europe,2025-08-29,organic,false,2026-06-10 08:00:00
+12,Yigit,Smith,yigit.smith12@example.com,GB,Europe,2024-10-27,email,true,2024-11-12 08:00:00
+13,Mert,Celik,mert.celik13@example.com,TR,Europe,2025-11-29,organic,false,2026-05-09 08:00:00
+14,Vera,Tanaka,vera.tanaka14@example.com,GB,Europe,2025-06-13,email,false,2025-08-25 08:00:00
+15,Elif,Sahin,elif.sahin15@example.com,FR,Europe,2024-12-16,paid_search,false,2025-10-11 08:00:00
+16,Noah,Brown,noah.brown16@example.com,JP,APAC,2025-06-11,paid_search,false,2025-08-20 08:00:00
+17,Cem,Yilmaz,cem.yilmaz17@example.com,AU,APAC,2024-10-18,organic,false,2025-05-22 08:00:00
+18,Mert,Muller,mert.muller18@example.com,CA,North America,2025-03-02,referral,false,2025-12-10 08:00:00
+19,Yigit,Ozturk,yigit.ozturk19@example.com,US,North America,2025-11-04,social,false,2026-03-20 08:00:00
+20,Deniz,Celik,deniz.celik20@example.com,TR,Europe,2025-05-24,organic,true,2025-10-05 08:00:00
+21,Rana,Kaya,rana.kaya21@example.com,DE,Europe,2024-10-13,social,false,2025-06-29 08:00:00
+22,Elif,Smith,elif.smith22@example.com,GB,Europe,2024-12-07,organic,false,2025-09-04 08:00:00
+23,Umut,Smith,umut.smith23@example.com,US,North America,2025-04-26,organic,false,2025-09-30 08:00:00
+24,Bora,Sahin,bora.sahin24@example.com,GB,Europe,2024-10-09,paid_search,true,2025-06-14 08:00:00
+25,Sam,Dubois,sam.dubois25@example.com,CA,North America,2024-12-05,organic,false,2025-09-12 08:00:00
+26,Ilker,Dubois,ilker.dubois26@example.com,DE,Europe,2024-10-12,social,false,2025-07-15 08:00:00
+27,Zeynep,Celik,zeynep.celik27@example.com,GB,Europe,2025-06-11,referral,false,2026-01-21 08:00:00
+28,Deniz,Sahin,deniz.sahin28@example.com,AU,APAC,2025-09-08,organic,true,2026-06-18 08:00:00
+29,Tuna,Sahin,tuna.sahin29@example.com,GB,Europe,2025-12-29,organic,false,2026-04-25 08:00:00
+30,Noah,Yilmaz,noah.yilmaz30@example.com,CA,North America,2024-10-18,organic,false,2025-03-09 08:00:00
+31,Gul,Dubois,gul.dubois31@example.com,AU,APAC,2025-10-26,social,false,2026-08-17 08:00:00
+32,Hakan,Tanaka,hakan.tanaka32@example.com,AU,APAC,2024-11-14,paid_search,true,2025-06-22 08:00:00
+33,Nil,Muller,nil.muller33@example.com,TR,Europe,2025-05-07,email,true,2025-06-26 08:00:00
+34,Mert,Ozturk,mert.ozturk34@example.com,US,North America,2025-07-12,email,true,2025-10-18 08:00:00
+35,Selin,Tanaka,selin.tanaka35@example.com,GB,Europe,2025-10-22,paid_search,false,2026-02-26 08:00:00
+36,Oya,Dubois,oya.dubois36@example.com,CA,North America,2025-11-12,organic,false,2025-11-19 08:00:00
+37,Mia,Sahin,mia.sahin37@example.com,CA,North America,2025-10-08,paid_search,false,2026-05-01 08:00:00
+38,Fatma,Muller,fatma.muller38@example.com,US,North America,2025-12-31,referral,false,2026-08-20 08:00:00
+39,Nil,Ozturk,nil.ozturk39@example.com,FR,Europe,2024-08-29,social,false,2025-05-05 08:00:00
+40,Gul,Celik,gul.celik40@example.com,DE,Europe,2025-09-12,referral,false,2026-06-16 08:00:00
+41,Alex,Smith,alex.smith41@example.com,US,North America,2025-12-03,organic,false,2026-08-31 08:00:00
+42,Bora,Dubois,bora.dubois42@example.com,DE,Europe,2025-11-21,email,true,2025-12-25 08:00:00
+43,Mert,Kaya,mert.kaya43@example.com,GB,Europe,2024-09-06,email,false,2024-09-26 08:00:00
+44,Nil,Lopez,nil.lopez44@example.com,CA,North America,2025-03-09,paid_search,false,2025-07-20 08:00:00
+45,Yigit,Ozturk,yigit.ozturk45@example.com,GB,Europe,2025-07-25,organic,false,2025-12-25 08:00:00
+46,Kaan,Kaya,kaan.kaya46@example.com,AU,APAC,2025-12-28,paid_search,false,2026-02-17 08:00:00
+47,Selin,Sahin,selin.sahin47@example.com,CA,North America,2025-04-17,organic,false,2025-05-22 08:00:00
+48,Lale,Celik,lale.celik48@example.com,GB,Europe,2025-10-13,paid_search,false,2026-03-16 08:00:00
+49,Yigit,Dubois,yigit.dubois49@example.com,US,North America,2025-08-01,referral,true,2025-10-08 08:00:00
+50,Deniz,Kaya,deniz.kaya50@example.com,FR,Europe,2024-12-17,paid_search,false,2025-04-03 08:00:00
+51,Gul,Lopez,gul.lopez51@example.com,TR,Europe,2025-02-11,email,false,2025-06-19 08:00:00
+52,Cem,Lopez,cem.lopez52@example.com,US,North America,2025-05-30,email,true,2025-11-16 08:00:00
+53,Vera,Celik,vera.celik53@example.com,DE,Europe,2025-10-11,social,false,2026-05-17 08:00:00
+54,Deniz,Kaya,deniz.kaya54@example.com,US,North America,2024-09-05,email,false,2025-06-11 08:00:00
+55,Lee,Smith,lee.smith55@example.com,US,North America,2025-03-09,paid_search,false,2025-03-30 08:00:00
+56,Lale,Yilmaz,lale.yilmaz56@example.com,FR,Europe,2024-09-28,paid_search,false,2024-11-19 08:00:00
+57,Sam,Dubois,sam.dubois57@example.com,TR,Europe,2024-10-06,email,false,2024-12-24 08:00:00
+58,Max,Demir,max.demir58@example.com,GB,Europe,2024-08-20,email,true,2025-03-19 08:00:00
+59,Fatma,Ozturk,fatma.ozturk59@example.com,US,North America,2024-09-15,organic,false,2025-01-20 08:00:00
+60,Fatma,Ozturk,fatma.ozturk60@example.com,FR,Europe,2025-11-07,paid_search,true,2026-07-05 08:00:00
+61,Gul,Tanaka,gul.tanaka61@example.com,GB,Europe,2025-07-06,organic,false,2025-10-30 08:00:00
+62,Ada,Lopez,ada.lopez62@example.com,GB,Europe,2025-09-25,paid_search,false,2025-10-30 08:00:00
+63,Lale,Lopez,lale.lopez63@example.com,FR,Europe,2025-04-16,paid_search,false,2026-01-15 08:00:00
+64,Ada,Kaya,ada.kaya64@example.com,TR,Europe,2024-10-09,referral,true,2025-02-21 08:00:00
+65,Deniz,Brown,deniz.brown65@example.com,US,North America,2025-05-24,paid_search,false,2026-01-02 08:00:00
+66,Mert,Brown,mert.brown66@example.com,CA,North America,2025-09-26,organic,false,2025-09-26 08:00:00
+67,Lale,Muller,lale.muller67@example.com,GB,Europe,2025-11-27,referral,false,2026-05-06 08:00:00
+68,Alex,Celik,alex.celik68@example.com,CA,North America,2025-04-17,organic,false,2025-11-09 08:00:00
+69,Selin,Demir,selin.demir69@example.com,FR,Europe,2025-09-25,paid_search,false,2025-12-23 08:00:00
+70,Mert,Dubois,mert.dubois70@example.com,FR,Europe,2024-11-01,organic,false,2025-06-09 08:00:00
+71,Oya,Tanaka,oya.tanaka71@example.com,TR,Europe,2025-05-20,social,false,2025-08-14 08:00:00
+72,Jale,Dubois,jale.dubois72@example.com,CA,North America,2025-01-27,social,false,2025-05-27 08:00:00
+73,Hakan,Sahin,hakan.sahin73@example.com,FR,Europe,2025-10-18,organic,false,2026-06-18 08:00:00
+74,Oya,Muller,oya.muller74@example.com,CA,North America,2024-10-05,social,true,2025-04-19 08:00:00
+75,Mert,Sahin,mert.sahin75@example.com,AU,APAC,2025-10-18,social,true,2025-12-11 08:00:00
+76,Hakan,Demir,hakan.demir76@example.com,JP,APAC,2024-11-16,referral,false,2024-12-11 08:00:00
+77,Mia,Kaya,mia.kaya77@example.com,GB,Europe,2025-05-13,organic,false,2026-02-08 08:00:00
+78,Sam,Tanaka,sam.tanaka78@example.com,TR,Europe,2025-02-22,email,false,2025-09-28 08:00:00
+79,Noah,Demir,noah.demir79@example.com,AU,APAC,2024-12-17,email,false,2025-04-22 08:00:00
+80,Sam,Dubois,sam.dubois80@example.com,FR,Europe,2025-04-28,social,false,2025-06-06 08:00:00

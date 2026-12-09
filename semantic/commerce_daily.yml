@@ -1,0 +1,66 @@
+# Built on source.query instead of a table.
+schema: v1
+name: commerce_daily
+label: Commerce Daily KPIs
+description: Daily KPIs from the daily_kpis view, with a weekday/weekend flag added in the source query.
+source:
+  connection: gcp-default
+  query: |
+    SELECT
+      day,
+      orders,
+      net_revenue,
+      net_revenue_eur,
+      net_revenue_try,
+      spend,
+      EXTRACT(DAYOFWEEK FROM day) IN (1, 7) AS is_weekend
+    FROM commerce_mart.daily_kpis
+
+dimensions:
+  - name: day
+    label: Day
+    type: time
+    granularities:
+      day: day
+      week: date_trunc(day, ISOWEEK)
+      month: date_trunc(day, MONTH)
+  - name: is_weekend
+    label: Weekend
+    type: boolean
+
+metrics:
+  - name: daily_orders
+    label: Orders
+    expression: sum(orders)
+  - name: daily_revenue
+    label: Revenue
+    expression: sum(net_revenue)
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: daily_revenue_eur
+    label: Revenue (EUR)
+    expression: sum(net_revenue_eur)
+    format: { type: currency, currency: EUR, decimals: 0 }
+  - name: daily_revenue_try
+    label: Revenue (TRY)
+    expression: sum(net_revenue_try)
+    format: { type: currency, currency: TRY, decimals: 0 }
+  - name: daily_spend
+    label: Spend
+    expression: sum(spend)
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: mer
+    label: Marketing Efficiency
+    description: Revenue per dollar of spend.
+    expression: "SAFE_DIVIDE({daily_revenue}, {daily_spend})"
+    format: { type: decimal, decimals: 2 }
+  - name: revenue_7d_ago
+    expression: "{daily_revenue}"
+    hidden: true
+    window:
+      type: lag
+      order_by: day
+      offset: 7
+  - name: wow_change
+    label: vs 7 Days Ago
+    expression: "SAFE_DIVIDE({daily_revenue} - {revenue_7d_ago}, {revenue_7d_ago})"
+    format: { type: percentage, decimals: 1 }

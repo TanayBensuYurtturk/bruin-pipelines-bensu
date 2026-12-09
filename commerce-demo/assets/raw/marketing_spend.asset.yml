@@ -1,0 +1,22 @@
+name: commerce_raw.marketing_spend
+type: bq.seed
+description: Daily ad spend per channel and campaign, exported from the ad platforms.
+tags: [raw, marketing]
+parameters:
+  path: seeds/marketing_spend.csv
+
+columns:
+  - name: spend_date
+    type: DATE
+  - name: channel
+    type: STRING
+  - name: campaign
+    type: STRING
+  - name: spend
+    type: FLOAT
+    checks:
+      - name: non_negative
+  - name: impressions
+    type: INTEGER
+  - name: clicks
+    type: INTEGER

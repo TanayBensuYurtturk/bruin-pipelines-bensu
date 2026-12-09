@@ -1,0 +1,25 @@
+name: commerce_raw.fx_rates_daily
+type: ingestr
+description: Daily ECB reference rates against USD from the public Frankfurter API (working days only).
+connection: gcp-default
+tags: [raw, fx]
+
+parameters:
+  source_connection: frankfurter.dev
+  source_table: "exchange_rates:USD"
+  destination: bigquery
+
+columns:
+  - name: date
+    type: DATE
+    primary_key: true
+  - name: currency_code
+    type: STRING
+    primary_key: true
+  - name: base_currency
+    type: STRING
+    primary_key: true
+  - name: rate
+    type: FLOAT
+    checks:
+      - name: positive

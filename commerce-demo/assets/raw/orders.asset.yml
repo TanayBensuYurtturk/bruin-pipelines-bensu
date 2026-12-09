@@ -1,0 +1,39 @@
+name: commerce_raw.orders
+type: bq.seed
+description: Order headers exported from the shop backend.
+tags: [raw]
+parameters:
+  path: seeds/orders.csv
+
+columns:
+  - name: order_id
+    type: INTEGER
+    primary_key: true
+    checks:
+      - name: not_null
+      - name: unique
+  - name: customer_id
+    type: INTEGER
+    checks:
+      - name: not_null
+  - name: order_date
+    type: DATE
+  - name: ordered_at
+    type: TIMESTAMP
+  - name: status
+    type: STRING
+    checks:
+      - name: accepted_values
+        value: [completed, shipped, pending, cancelled, refunded]
+  - name: channel
+    type: STRING
+  - name: coupon_code
+    type: STRING
+  - name: shipping_country
+    type: STRING
+  - name: shipping_cost
+    type: FLOAT
+    checks:
+      - name: non_negative
+  - name: updated_at
+    type: TIMESTAMP

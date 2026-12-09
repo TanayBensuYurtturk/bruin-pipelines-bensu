@@ -1,0 +1,39 @@
+name: commerce_raw.customers
+type: bq.seed
+description: Customer master data exported from the CRM.
+owner: crm-team@example.com
+tags: [raw, pii]
+parameters:
+  path: seeds/customers.csv
+
+columns:
+  - name: customer_id
+    type: INTEGER
+    primary_key: true
+    checks:
+      - name: not_null
+      - name: unique
+  - name: first_name
+    type: STRING
+  - name: last_name
+    type: STRING
+  - name: email
+    type: STRING
+    tags: [pii]
+    checks:
+      - name: unique
+  - name: country
+    type: STRING
+    checks:
+      - name: accepted_values
+        value: [US, CA, DE, GB, FR, TR, JP, AU]
+  - name: region
+    type: STRING
+  - name: signup_date
+    type: DATE
+  - name: acquisition_channel
+    type: STRING
+  - name: is_business
+    type: BOOLEAN
+  - name: updated_at
+    type: TIMESTAMP

@@ -1,0 +1,80 @@
+# Joins to two models, one of them reached again through orders -> customer.
+schema: v1
+name: commerce_order_items
+label: Commerce Order Lines
+description: One row per product line on an order.
+source:
+  table: commerce_mart.fct_order_items
+primary_key: order_item_id
+
+joins:
+  - name: commerce_products          # target is the relation name, no `model:` needed
+    relationship: many_to_one
+    foreign_key: product_id
+  - name: orders
+    model: commerce_orders
+    relationship: many_to_one
+    foreign_key: order_id
+    target_key: order_id
+
+dimensions:
+  - name: order_item_id
+    type: number
+    hidden: true
+  - name: category
+    label: Category
+    type: string
+  - name: brand
+    label: Brand
+    type: string
+  - name: price_band
+    label: Price Band
+    type: string
+  - name: status
+    label: Order Status
+    type: string
+  - name: order_date
+    label: Order Date
+    type: time
+    granularities:
+      week: date_trunc(order_date, ISOWEEK)
+      month: date_trunc(order_date, MONTH)
+  - name: is_discounted
+    label: Discounted Line
+    type: boolean
+    expression: discount_amount > 0
+
+metrics:
+  - name: lines
+    label: Order Lines
+    expression: count(*)
+  - name: units
+    label: Units
+    expression: sum(quantity)
+  - name: line_revenue
+    label: Line Revenue
+    expression: sum(net_revenue)
+    filter: "status NOT IN ('cancelled', 'refunded')"
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: line_cost
+    expression: sum(line_cost)
+    filter: "status NOT IN ('cancelled', 'refunded')"
+    hidden: true
+  - name: line_margin
+    label: Margin
+    expression: "{line_revenue} - {line_cost}"
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: line_margin_rate
+    label: Margin %
+    expression: "SAFE_DIVIDE({line_margin}, {line_revenue})"
+    format: { type: percentage, decimals: 1 }
+  - name: category_share
+    label: Share of Units
+    expression: "{units}"
+    format: { type: percentage, decimals: 1 }
+    window:
+      type: percent_of_total
+
+segments:
+  - name: premium
+    filter: "price_band = 'premium'"

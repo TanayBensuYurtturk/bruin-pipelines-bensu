@@ -1,0 +1,15 @@
+name: commerce_demo
+schedule: daily
+start_date: "2026-01-01"
+owner: bensu@getbruin.com
+retries: 1
+concurrency: 4
+tags:
+  - demo
+  - semantic-layer
+
+default_connections:
+  google_cloud_platform: gcp-default
+
+default:
+  type: bq.sql

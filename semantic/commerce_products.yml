@@ -1,0 +1,48 @@
+schema: v1
+name: commerce_products
+label: Commerce Products
+description: Product catalog with price band and margin.
+source:
+  table: commerce_mart.dim_products
+primary_key: product_id
+
+dimensions:
+  - name: product_id
+    type: number
+    hidden: true
+  - name: sku
+    label: SKU
+    type: string
+  - name: product_name
+    label: Product
+    type: string
+  - name: category
+    label: Category
+    type: string
+  - name: brand
+    label: Brand
+    type: string
+  - name: price_band
+    label: Price Band
+    type: string
+  - name: is_active
+    label: Active
+    type: boolean
+  - name: launched_at
+    label: Launch Date
+    type: time
+    granularities:
+      quarter: date_trunc(launched_at, QUARTER)
+
+metrics:
+  - name: product_count
+    label: Products
+    expression: count(distinct product_id)
+  - name: avg_price
+    label: Avg List Price
+    expression: avg(unit_price)
+    format: { type: currency, currency: USD, decimals: 2 }
+  - name: avg_margin
+    label: Avg Margin
+    expression: avg(margin_pct)
+    format: { type: percentage, decimals: 1 }

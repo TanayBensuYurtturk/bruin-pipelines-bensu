@@ -1,0 +1,39 @@
+name: commerce_raw.products
+type: bq.seed
+description: Product catalog with list price and unit cost.
+tags: [raw]
+parameters:
+  path: seeds/products.csv
+
+columns:
+  - name: product_id
+    type: INTEGER
+    primary_key: true
+    checks:
+      - name: not_null
+      - name: unique
+  - name: sku
+    type: STRING
+    checks:
+      - name: unique
+  - name: product_name
+    type: STRING
+  - name: category
+    type: STRING
+    checks:
+      - name: accepted_values
+        value: [Electronics, Home, Apparel, Beauty, Sports]
+  - name: brand
+    type: STRING
+  - name: unit_price
+    type: FLOAT
+    checks:
+      - name: positive
+  - name: unit_cost
+    type: FLOAT
+    checks:
+      - name: positive
+  - name: launched_at
+    type: DATE
+  - name: is_active
+    type: BOOLEAN

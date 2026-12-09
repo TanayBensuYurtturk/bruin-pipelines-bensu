@@ -1,0 +1,352 @@
+# Covers: source.connection, primary_key, joins (many_to_one with model alias), every dimension type,
+# expression dimensions, granularities, hidden, groups, every format type, filtered, derived and mixed
+# metrics, every window type, segments, notes, and dimension / metric / model checks.
+schema: v1
+name: commerce_orders
+label: Commerce Orders
+description: One row per order from the commerce_demo pipeline, with revenue, cost and margin.
+
+source:
+  connection: gcp-default
+  table: commerce_mart.fct_orders
+
+primary_key: order_id
+
+joins:
+  - name: customer                    # relation name differs from the model name
+    model: commerce_customers
+    relationship: many_to_one
+    foreign_key: customer_id
+    target_key: customer_id
+
+dimensions:
+  # Keys
+  - name: order_id
+    label: Order ID
+    type: number
+    hidden: true
+    group: Keys
+    checks:
+      - name: not_null
+      - name: unique
+  - name: customer_id
+    type: number
+    hidden: true
+    group: Keys
+
+  # Time
+  - name: order_date
+    label: Order Date
+    description: Calendar day the order was placed.
+    type: time
+    group: Time
+    granularities:
+      day: date_trunc(order_date, DAY)
+      week: date_trunc(order_date, ISOWEEK)
+      month: date_trunc(order_date, MONTH)
+      quarter: date_trunc(order_date, QUARTER)
+      year: date_trunc(order_date, YEAR)
+    checks:
+      - name: min
+        value: 2026-01-01
+  - name: ordered_at
+    label: Ordered At
+    type: time
+    group: Time
+    granularities:
+      hour: timestamp_trunc(ordered_at, HOUR)
+      day: timestamp_trunc(ordered_at, DAY)
+  - name: weekday
+    label: Weekday
+    type: string
+    group: Time
+    expression: FORMAT_DATE('%A', order_date)
+  - name: order_hour
+    label: Hour of Day
+    type: number
+    group: Time
+    expression: EXTRACT(HOUR FROM ordered_at)
+
+  # Order attributes
+  - name: status
+    label: Status
+    description: Fulfilment status.
+    type: string
+    group: Order
+    checks:
+      - name: accepted_values
+        value: [completed, shipped, pending, cancelled, refunded]
+  - name: channel
+    label: Sales Channel
+    type: string
+    group: Order
+  - name: coupon_code
+    label: Coupon
+    type: string
+    group: Order
+  - name: shipping_country
+    label: Shipping Country
+    type: string
+    group: Order
+    checks:
+      - name: pattern
+        value: "^[A-Z]{2}$"
+  - name: has_coupon
+    label: Used Coupon
+    type: boolean
+    group: Order
+  - name: is_cancelled
+    label: Cancelled or Refunded
+    type: boolean
+    group: Order
+  - name: is_large_order
+    label: Large Order (≥ $250)
+    type: boolean
+    group: Order
+    expression: net_revenue >= 250
+  - name: basket_size
+    label: Basket Size
+    type: string
+    group: Order
+    expression: >-
+      CASE WHEN item_count = 1 THEN '1 item'
+           WHEN item_count <= 3 THEN '2-3 items'
+           ELSE '4+ items' END
+  - name: net_revenue
+    label: Order Value
+    type: number
+    group: Order
+
+metrics:
+  # Volume
+  - name: order_count
+    label: Orders
+    description: Every order, including cancelled ones.
+    expression: count(distinct order_id)
+    group: Volume
+    format: { type: number }
+    checks:
+      - name: positive
+  - name: completed_orders
+    label: Completed Orders
+    expression: count(distinct order_id)
+    filter: "status = 'completed'"
+    group: Volume
+    format: { type: number }
+  - name: cancelled_orders
+    label: Cancelled Orders
+    expression: count(distinct order_id)
+    filter: "is_cancelled"
+    group: Volume
+    format: { type: number }
+  - name: coupon_orders
+    label: Orders with Coupon
+    expression: count(distinct order_id)
+    filter: "has_coupon"
+    group: Volume
+  - name: units_sold
+    label: Units Sold
+    expression: sum(item_count)
+    group: Volume
+    format: { type: number }
+  - name: unique_customers
+    label: Customers
+    expression: count(distinct customer_id)
+    group: Volume
+
+  # Revenue
+  - name: gross_revenue
+    label: Gross Revenue
+    expression: sum(gross_revenue)
+    group: Revenue
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: net_revenue_total
+    label: Net Revenue
+    description: Revenue after discounts, excluding cancelled and refunded orders.
+    expression: sum(net_revenue)
+    filter: "NOT is_cancelled"
+    group: Revenue
+    format: { type: currency, currency: USD, decimals: 0 }
+    checks:
+      - name: non_negative
+  - name: discounts
+    label: Discounts
+    expression: sum(discount_amount)
+    group: Revenue
+    format: { type: currency, currency: USD }
+  - name: cost_total
+    expression: sum(cost)
+    filter: "NOT is_cancelled"
+    hidden: true
+  - name: shipping_total
+    expression: sum(shipping_cost)
+    hidden: true
+  - name: lost_revenue
+    label: Lost Revenue
+    description: Value of cancelled and refunded orders.
+    expression: sum(net_revenue)
+    filter: "is_cancelled"
+    group: Revenue
+    format: { type: currency, currency: EUR, decimals: 0 }
+  - name: largest_order
+    label: Largest Order
+    expression: max(net_revenue)
+    group: Revenue
+    format: { type: currency, currency: USD, decimals: 2 }
+
+  # Derived
+  - name: gross_margin
+    label: Gross Margin
+    expression: "{net_revenue_total} - {cost_total} - {shipping_total}"
+    group: Profit
+    format: { type: currency, currency: USD, decimals: 0 }
+  - name: margin_rate
+    label: Margin %
+    expression: "SAFE_DIVIDE({gross_margin}, {net_revenue_total})"
+    group: Profit
+    format: { type: percentage, decimals: 1 }
+  - name: avg_order_value
+    label: Avg Order Value
+    expression: "SAFE_DIVIDE({net_revenue_total}, {completed_orders})"
+    group: Revenue
+    format: { type: currency, currency: USD, decimals: 2 }
+  - name: units_per_order
+    label: Units per Order
+    expression: "SAFE_DIVIDE({units_sold}, {order_count})"
+    group: Volume
+    format: { type: decimal, decimals: 2 }
+  - name: cancellation_rate
+    label: Cancellation Rate
+    expression: "SAFE_DIVIDE({cancelled_orders}, {order_count})"
+    group: Rates
+    format: { type: percentage, decimals: 1 }
+    checks:
+      - name: max
+        value: 0.5
+  - name: coupon_rate
+    label: Coupon Usage
+    expression: "SAFE_DIVIDE({coupon_orders}, {order_count})"
+    group: Rates
+    format: { type: percentage, decimals: 0 }
+  - name: discount_per_order
+    label: Discount per Order
+    description: Mixes a raw aggregate with a metric reference.
+    expression: "sum(discount_amount) / {order_count}"
+    group: Revenue
+    format: { type: currency, currency: TRY, decimals: 2 }
+
+  # Windows
+  - name: running_revenue
+    label: Running Revenue
+    expression: "{net_revenue_total}"
+    group: Trends
+    window:
+      type: running_total
+      order_by: order_date
+  - name: running_revenue_by_channel
+    label: Running Revenue by Channel
+    expression: "{net_revenue_total}"
+    group: Trends
+    window:
+      type: running_total
+      order_by: order_date
+      partition_by: [channel]
+  - name: prev_period_revenue
+    label: Previous Period Revenue
+    expression: "{net_revenue_total}"
+    group: Trends
+    window:
+      type: lag
+      order_by: order_date
+      offset: 1
+  - name: next_period_revenue
+    expression: "{net_revenue_total}"
+    hidden: true
+    window:
+      type: lead
+      order_by: order_date
+      offset: 1
+  - name: revenue_rank
+    label: Revenue Rank
+    expression: "{net_revenue_total}"
+    group: Trends
+    window:
+      type: rank
+      order_by: order_date
+  - name: revenue_share
+    label: Share of Revenue
+    expression: "{net_revenue_total}"
+    group: Trends
+    format: { type: percentage, decimals: 1 }
+    window:
+      type: percent_of_total
+  - name: revenue_growth
+    label: Revenue Growth
+    description: Derived on top of a window metric.
+    expression: "SAFE_DIVIDE({net_revenue_total} - {prev_period_revenue}, {prev_period_revenue})"
+    group: Trends
+    format: { type: percentage, decimals: 1 }
+
+segments:
+  - name: completed
+    label: Completed
+    filter: "status = 'completed'"
+  - name: active
+    label: Not Cancelled
+    description: Excludes cancelled and refunded orders.
+    filter: "NOT is_cancelled"
+  - name: web
+    label: Web Orders
+    filter: "channel = 'web'"
+  - name: discounted_large
+    label: Large Discounted Orders
+    description: Orders over $250 that used a coupon.
+    filter: "has_coupon AND net_revenue >= 250"
+  - name: last_90_days
+    label: Last 90 Days
+    filter: "order_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)"
+  - name: weekend_or_night
+    label: Weekend or Night
+    filter: >-
+      EXTRACT(DAYOFWEEK FROM order_date) IN (1, 7)
+      OR EXTRACT(HOUR FROM ordered_at) NOT BETWEEN 7 AND 22
+
+notes:
+  - id: campaign
+    dimensions:
+      - name: order_date
+        type: date-range
+        required: true
+      - name: channel
+        multiselect: true
+  - id: incident
+    dimensions:
+      - name: order_date
+        type: date
+      - name: is_cancelled
+        type: boolean
+      - name: net_revenue
+        type: number
+      - name: coupon_code
+        type: text
+
+checks:
+  - name: twelve_months_of_orders
+    description: Every month of 2026 so far has at least one order.
+    query:
+      dimensions: [order_date:month]
+      metrics: [order_count]
+      filters:
+        - dimension: order_date
+          operator: between
+          value: [2026-01-01, 2026-11-30]
+    count: 11
+  - name: no_negative_revenue_in_completed
+    query:
+      metrics: [order_count]
+      segments: [completed]
+      filters:
+        - dimension: net_revenue
+          operator: lt
+          value: 0
+    value: 0
