@@ -1,6 +1,6 @@
 # Covers: source.connection, primary_key, joins (many_to_one with model alias), every dimension type,
 # expression dimensions, granularities, hidden, groups, every format type, filtered, derived and mixed
-# metrics, every window type, segments, notes, and dimension / metric / model checks.
+# metrics, every window type, segments, and dimension / metric / model checks.
 schema: v1
 name: commerce_orders
 label: Commerce Orders
@@ -310,25 +310,6 @@ segments:
     filter: >-
       EXTRACT(DAYOFWEEK FROM order_date) IN (1, 7)
       OR EXTRACT(HOUR FROM ordered_at) NOT BETWEEN 7 AND 22
-
-notes:
-  - id: campaign
-    dimensions:
-      - name: order_date
-        type: date-range
-        required: true
-      - name: channel
-        multiselect: true
-  - id: incident
-    dimensions:
-      - name: order_date
-        type: date
-      - name: is_cancelled
-        type: boolean
-      - name: net_revenue
-        type: number
-      - name: coupon_code
-        type: text
 
 checks:
   - name: twelve_months_of_orders
