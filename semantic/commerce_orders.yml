@@ -334,7 +334,9 @@ checks:
   - name: twelve_months_of_orders
     description: Every month of 2026 so far has at least one order.
     query:
-      dimensions: [order_date:month]
+      dimensions:
+        - name: order_date
+          granularity: month
       metrics: [order_count]
       filters:
         - dimension: order_date
