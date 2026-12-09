@@ -81,9 +81,7 @@ rows:
         type: metric
         metric: avg_order_value
         filters:
-          - dimension: net_revenue
-            operator: gte
-            value: "{{ filters.min_order }}"
+          - expression: "{net_revenue} >= {{ filters.min_order }}"
         col: 3
       - name: Margin %
         type: metric
