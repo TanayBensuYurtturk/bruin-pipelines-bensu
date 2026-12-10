@@ -4,6 +4,7 @@ name: commerce_marketing
 label: Commerce Marketing
 description: Daily ad spend and attributed new customers per channel.
 source:
+  connection: gcp-default
   table: commerce_mart.fct_marketing_daily
 
 joins:

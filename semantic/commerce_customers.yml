@@ -3,6 +3,7 @@ name: commerce_customers
 label: Commerce Customers
 description: Customer dimension with lifetime stats; join target for orders and order lines.
 source:
+  connection: gcp-default
   table: commerce_mart.dim_customers
 primary_key: customer_id
 

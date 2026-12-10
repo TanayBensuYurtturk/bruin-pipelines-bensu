@@ -4,6 +4,7 @@ name: commerce_order_items
 label: Commerce Order Lines
 description: One row per product line on an order.
 source:
+  connection: gcp-default
   table: commerce_mart.fct_order_items
 primary_key: order_item_id
 
