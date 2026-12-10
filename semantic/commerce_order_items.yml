@@ -74,7 +74,15 @@ metrics:
     format: { type: percentage, decimals: 1 }
     window:
       type: percent_of_total
+  - name: completed_line_revenue    # through a join whose name differs from its model
+    label: Completed Line Revenue
+    expression: sum(net_revenue)
+    filter: "{orders.status} = 'completed'"
+    format: { type: currency, currency: USD, decimals: 0 }
 
 segments:
   - name: premium
     filter: "price_band = 'premium'"
+  - name: active_products           # through a join with no `model:`
+    label: Active Products
+    filter: "{commerce_products.is_active}"

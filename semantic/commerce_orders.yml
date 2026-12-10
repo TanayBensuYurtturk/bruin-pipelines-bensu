@@ -286,6 +286,12 @@ metrics:
     expression: "SAFE_DIVIDE({net_revenue_total} - {prev_period_revenue}, {prev_period_revenue})"
     group: Trends
     format: { type: percentage, decimals: 1 }
+  - name: europe_revenue            # filter on a joined model's field
+    label: Europe Revenue
+    expression: sum(net_revenue)
+    filter: "{customer.region} = 'Europe'"
+    group: Revenue
+    format: { type: currency, currency: USD, decimals: 0 }
 
 segments:
   - name: completed
@@ -298,6 +304,9 @@ segments:
   - name: web
     label: Web Orders
     filter: "channel = 'web'"
+  - name: business_customers        # segment on a joined model's field
+    label: Business Customers
+    filter: "{customer.is_business}"
   - name: discounted_large
     label: Large Discounted Orders
     description: Orders over $250 that used a coupon.
