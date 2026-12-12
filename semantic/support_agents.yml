@@ -1,0 +1,39 @@
+# Agents who work on tickets.
+schema: v1
+name: support_agents
+label: Support Agents
+description: One row per agent.
+source:
+  connection: gcp-default
+  table: support_mart.dim_agents
+primary_key: agent_id
+
+dimensions:
+  - name: agent_id
+    type: number
+    hidden: true
+  - name: agent_name
+    label: Agent
+    type: string
+  - name: team
+    label: Team
+    type: string
+  - name: hired_on
+    label: Hired
+    type: time
+  - name: tenure_band            # expression over one column
+    label: Tenure
+    type: string
+    expression: >-
+      CASE WHEN hired_on >= DATE '2026-01-01' THEN 'new'
+           WHEN hired_on >= DATE '2025-01-01' THEN '1 year'
+           ELSE 'veteran' END
+
+metrics:
+  - name: agents
+    label: Agents
+    expression: count(*)
+  - name: billing_agents
+    label: Billing Agents
+    expression: count(*)
+    filter: "team = 'Billing'"

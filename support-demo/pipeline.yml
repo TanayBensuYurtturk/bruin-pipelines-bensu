@@ -1,0 +1,13 @@
+name: support_demo
+schedule: daily
+start_date: "2026-10-01"
+owner: bensu@getbruin.com
+tags:
+  - demo
+  - lineage-test
+
+default_connections:
+  google_cloud_platform: gcp-default
+
+default:
+  type: bq.sql

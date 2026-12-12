@@ -1,0 +1,85 @@
+# Base model of the support demo. Joins:
+#   agent    -> support_agents     (join name differs from model name)
+#   support_customers              (join named after its model, no `model:`)
+schema: v1
+name: support_tickets
+label: Support Tickets
+description: One row per support ticket.
+source:
+  connection: gcp-default
+  table: support_mart.fct_tickets
+primary_key: ticket_id
+
+joins:
+  - name: agent
+    model: support_agents
+    relationship: many_to_one
+    foreign_key: agent_id
+    target_key: agent_id
+  - name: support_customers
+    relationship: many_to_one
+    foreign_key: customer_id
+
+dimensions:
+  - name: ticket_id
+    type: number
+    hidden: true
+  - name: opened_date            # plain column
+    label: Opened
+    type: time
+    granularities:
+      week: date_trunc(opened_date, ISOWEEK)
+      month: date_trunc(opened_date, MONTH)
+  - name: priority               # plain column
+    label: Priority
+    type: string
+  - name: channel                # plain column
+    label: Channel
+    type: string
+  - name: is_closed              # plain column
+    label: Closed
+    type: boolean
+  - name: speed                  # expression over one column
+    label: Speed
+    type: string
+    expression: >-
+      CASE WHEN resolution_hours IS NULL THEN 'open'
+           WHEN resolution_hours <= 8 THEN 'same day'
+           ELSE 'slow' END
+
+metrics:
+  - name: tickets                # count(*), reads no column
+    label: Tickets
+    expression: count(*)
+  - name: closed_tickets         # filtered metric
+    label: Closed Tickets
+    expression: count(*)
+    filter: "is_closed"
+  - name: avg_resolution_hours   # one column
+    label: Avg Resolution (h)
+    expression: avg(resolution_hours)
+  - name: rated_tickets
+    expression: count(csat)
+    hidden: true
+  - name: happy_tickets
+    expression: count(csat)
+    filter: "csat >= 4"
+    hidden: true
+  - name: csat_score             # derived from two metrics
+    label: CSAT
+    expression: "SAFE_DIVIDE({happy_tickets}, {rated_tickets})"
+    format: { type: percentage, decimals: 0 }
+  - name: close_rate             # derived from two metrics
+    label: Close Rate
+    expression: "SAFE_DIVIDE({closed_tickets}, {tickets})"
+    format: { type: percentage, decimals: 0 }
+  - name: billing_tickets        # filter on a joined field (one hop)
+    label: Billing Tickets
+    expression: count(*)
+    filter: "{agent.team} = 'Billing'"
+
+segments:
+  - name: urgent
+    filter: "priority = 'urgent'"
+  - name: enterprise             # segment on a joined field
+    filter: "{support_customers.plan} = 'enterprise'"

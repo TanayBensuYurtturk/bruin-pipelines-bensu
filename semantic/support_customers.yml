@@ -1,0 +1,27 @@
+# Leaf model: no joins.
+schema: v1
+name: support_customers
+label: Support Customers
+source:
+  connection: gcp-default
+  table: support_mart.dim_customers
+primary_key: customer_id
+
+dimensions:
+  - name: customer_id
+    type: number
+    hidden: true
+  - name: customer_name
+    label: Customer
+    type: string
+  - name: plan
+    label: Plan
+    type: string
+  - name: country
+    label: Country
+    type: string
+
+metrics:
+  - name: customers
+    label: Customers
+    expression: count(*)

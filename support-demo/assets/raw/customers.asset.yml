@@ -1,0 +1,15 @@
+name: support_raw.customers
+type: bq.seed
+description: Customers who open tickets.
+parameters:
+  path: seeds/customers.csv
+columns:
+  - name: customer_id
+    type: INTEGER
+    primary_key: true
+  - name: customer_name
+    type: STRING
+  - name: plan
+    type: STRING
+  - name: country
+    type: STRING

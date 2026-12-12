@@ -1,0 +1,23 @@
+name: support_raw.tickets
+type: bq.seed
+description: Support tickets as exported from the helpdesk.
+parameters:
+  path: seeds/tickets.csv
+columns:
+  - name: ticket_id
+    type: INTEGER
+    primary_key: true
+  - name: customer_id
+    type: INTEGER
+  - name: agent_id
+    type: INTEGER
+  - name: opened_at
+    type: TIMESTAMP
+  - name: closed_at
+    type: TIMESTAMP
+  - name: priority
+    type: STRING
+  - name: channel
+    type: STRING
+  - name: csat
+    type: INTEGER

@@ -1,0 +1,125 @@
+name: Support Overview
+description: Lineage test dashboard for support_demo. Each widget's name says which lineage case it covers.
+connection: gcp-default
+model: tickets                    # default model, through the alias below
+
+models:
+  tickets: support_tickets
+  agents: support_agents
+  customers: support_customers
+
+filters:
+  - name: priority
+    type: select
+    default: normal
+    options:
+      values: [low, normal, high, urgent]
+  - name: min_hours
+    type: number
+    default: 0
+
+queries:
+  by_team:                        # named query reading a joined field
+    model: tickets
+    dimensions:
+      - name: agent.team
+    metrics: [tickets, avg_resolution_hours]
+
+rows:
+  - widgets:
+      - name: 1 Plain metric
+        type: metric
+        metric: tickets
+        col: 3
+      - name: 2 Derived metric
+        type: metric
+        metric: csat_score
+        col: 3
+      - name: 3 Filter dimension
+        type: metric
+        metric: closed_tickets
+        filters:
+          - dimension: priority
+            operator: equals
+            value: "{{ filters.priority }}"
+        col: 3
+      - name: 4 Filter expression
+        type: metric
+        metric: avg_resolution_hours
+        filters:
+          - expression: "{channel} = 'chat'"
+          - expression: "{avg_resolution_hours} >= {{ filters.min_hours }}"
+        col: 3
+
+  - widgets:
+      - name: 5 Segment and expression dim
+        type: chart
+        chart: bar
+        dimension: speed
+        metrics: [tickets]
+        segments: [urgent]
+        col: 4
+      - name: 6 Named query one hop
+        type: chart
+        chart: bar
+        query: by_team
+        x: { field: agent_team }
+        y: { field: tickets }
+        col: 4
+      - name: 7 Joined dimension in a table
+        type: table
+        dimensions:
+          - name: agent.agent_name
+        metrics: [tickets, close_rate]
+        col: 4
+
+  - widgets:
+      - name: 8 Other model
+        type: chart
+        chart: pie
+        model: agents
+        dimension: tenure_band
+        metrics: [agents]
+        col: 4
+      - name: 9 Filter on joined field
+        type: metric
+        metric: tickets
+        filters:
+          - expression: "{agent.team} = 'Billing'"
+        col: 4
+      - name: 10 Tabs
+        type: tabs
+        col: 4
+        tabs:
+          - name: By plan
+            type: table
+            model: customers
+            dimensions:
+              - name: plan
+            metrics: [customers]
+          - name: Enterprise tickets
+            type: metric
+            metric: tickets
+            segments: [enterprise]
+
+  - widgets:
+      - name: 11 SQL with columns
+        type: table
+        sql: |
+          SELECT t.priority, a.team, COUNT(*) AS tickets
+          FROM `bruin-playground-bensu.support_mart.fct_tickets` t
+          JOIN `bruin-playground-bensu.support_mart.dim_agents` a ON a.agent_id = t.agent_id
+          GROUP BY t.priority, a.team
+        col: 6
+      - name: 12 SQL with Jinja
+        type: metric
+        value: { field: value }
+        sql: |
+          SELECT COUNT(*) AS value
+          FROM `bruin-playground-bensu.support_mart.dim_customers`
+          WHERE plan = 'enterprise' {% if filters.priority == 'urgent' %} AND country = 'US' {% endif %}
+        col: 3
+      - name: 13 Text (no lineage)
+        type: text
+        content: This widget reads nothing, so it shows no chips.
+        col: 3

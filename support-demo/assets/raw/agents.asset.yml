@@ -1,0 +1,17 @@
+name: support_raw.agents
+type: bq.seed
+description: Support agents. manager_id points at another agent (Ana leads everyone).
+parameters:
+  path: seeds/agents.csv
+columns:
+  - name: agent_id
+    type: INTEGER
+    primary_key: true
+  - name: agent_name
+    type: STRING
+  - name: team
+    type: STRING
+  - name: manager_id
+    type: INTEGER
+  - name: hired_on
+    type: DATE

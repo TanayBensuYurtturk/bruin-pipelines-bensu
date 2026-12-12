@@ -1,0 +1,9 @@
+customer_id,customer_name,plan,country
+1,Acme,enterprise,US
+2,Birch,pro,DE
+3,Cobalt,free,TR
+4,Delta,enterprise,GB
+5,Echo,pro,US
+6,Fern,free,FR
+7,Gala,pro,TR
+8,Helix,enterprise,DE
