@@ -1,0 +1,20 @@
+# Prune test dashboard: keep this file when you remove the prune_* models.
+name: Prune Test
+connection: gcp-default
+model: prune_chain_head            # removed model that joins prune_chain_tail
+
+models:
+  repo: prune_repo_dash            # used by a widget below
+  unused_alias: prune_alias_only   # declared only; no widget uses it
+
+rows:
+  - widgets:
+      - name: Chain head
+        type: metric
+        metric: agents
+        col: 6
+      - name: Repo dashboard model
+        type: metric
+        model: repo
+        metric: agents
+        col: 6
